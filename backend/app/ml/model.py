@@ -19,7 +19,7 @@ from app.core.config import settings
 
 logger = logging.getLogger("teavision.model")
 
-MODELS_DIR = Path("models")
+MODELS_DIR = Path(__file__).resolve().parent.parent.parent / "models"
 
 # Safe unpickler mapping CUDA serialized tensors to CPU
 class _CPUUnpickler(pickle.Unpickler):
@@ -187,6 +187,14 @@ class ModelManager:
     def is_loaded(self, model_id: Optional[str] = None) -> bool:
         mid = (model_id or self.default_id).lower().strip()
         return mid in self._models or len(self._models) > 0
+
+    # ------------------------------------------------------------------
+    def unload(self, model_id: Optional[str] = None) -> None:
+        """Unload a model to free memory."""
+        mid = (model_id or self.default_id).lower().strip()
+        if mid in self._models:
+            del self._models[mid]
+            logger.info(f"Unloaded model '{mid}' to free memory.")
 
     # ------------------------------------------------------------------
     def get_model(self, model_id: Optional[str] = None) -> object:
