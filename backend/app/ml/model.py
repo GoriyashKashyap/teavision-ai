@@ -66,7 +66,7 @@ MODEL_CATALOG: Dict[str, Dict[str, Any]] = {
         "architecture": "MobileNetV2",
         "family": "Baseline CNN",
         "parameters": 2232839,
-        "filename": "mobilenetv2_baseline (1).pth",
+        "filename": "mobilenetv2_baseline.pth",
         "loader_type": "mobilenet_v2",
         "format": "PyTorch StateDict (.pth)",
         "is_default": False,
@@ -80,7 +80,7 @@ MODEL_CATALOG: Dict[str, Dict[str, Any]] = {
         "architecture": "MobileViT-XXS",
         "family": "Vision Transformer Teacher",
         "parameters": 953271,
-        "filename": "mobilevit_xxs_trained_model (1).pkl",
+        "filename": "mobilevit_xxs_trained_model.pkl",
         "loader_type": "pickle",
         "format": "PyTorch ByobNet (.pkl)",
         "is_default": False,
@@ -94,7 +94,7 @@ MODEL_CATALOG: Dict[str, Dict[str, Any]] = {
         "architecture": "MobileViT-S",
         "family": "Vision Transformer Teacher",
         "parameters": 4942119,
-        "filename": "mobilevit_s_trained_model (1).pkl",
+        "filename": "mobilevit_s_trained_model.pkl",
         "loader_type": "pickle",
         "format": "PyTorch ByobNet (.pkl)",
         "is_default": False,
@@ -149,11 +149,28 @@ class ModelManager:
 
         path = self._resolve_model_path(meta["filename"])
         if not path.exists():
-            # If default model requested but missing, check settings.MODEL_PATH
-            if mid == self.default_id and Path(settings.MODEL_PATH).exists():
-                path = Path(settings.MODEL_PATH)
+            configured_path = Path(settings.MODEL_PATH)
+
+            if mid == self.default_id and configured_path.exists():
+                path = configured_path
             else:
-                raise FileNotFoundError(f"Model file not found: {path.resolve()}")
+                available_files = (
+                    [f.name for f in MODELS_DIR.iterdir() if f.is_file()]
+                    if MODELS_DIR.exists()
+                    else []
+                )
+
+                logger.error(
+                    f"Model not found: {path.resolve()}\n"
+                    f"Models directory: {MODELS_DIR.resolve()}\n"
+                    f"Directory exists: {MODELS_DIR.exists()}\n"
+                    f"Available files: {available_files}"
+                )
+
+                raise FileNotFoundError(
+                    f"Model file not found: {path.resolve()}. "
+                    f"Available models: {available_files}"
+                )
 
         logger.info(f"Loading '{meta['name']}' ({mid}) from {path} …")
 
