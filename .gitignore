@@ -62,9 +62,6 @@ frontend/build/
 
 # --- Backend secrets ----------------------------------------------
 backend/.env
-backend/models/*.pt
-backend/models/*.pth
-backend/models/*.pkl
 !backend/models/README.md
 !backend/models/lightteanet_eca_mobilevit_xxs_kd_torchscript.pt
 !backend/models/lightteanet_se_torchscript.pt
